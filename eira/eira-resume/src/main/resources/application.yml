@@ -1,0 +1,98 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: eira-resume
+
+  # 数据源配置 (MySQL)
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    druid:
+      url: jdbc:mysql://localhost:3306/eira?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+      username: root
+      password: ${DB_PASSWORD}
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      initial-size: 5
+      min-idle: 5
+      max-active: 20
+
+  # 文件上传配置
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+      file-size-threshold: 512KB
+
+  # Redis 配置 (对话记忆 DB0)
+  data:
+    redis:
+      host: 192.168.200.134
+      port: 6379
+      database: 0
+      timeout: 10s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+# OSS 阿里云配置
+oss:
+  endpoint: https://oss-cn-beijing.aliyuncs.com
+  accessKeyId: ${ALIYUN_ACCESS_KEY_ID}
+  secretAccessKey: ${ALIYUN_ACCESS_KEY_SECRET}
+  bucketName: lhraimin
+  bucketDomain: http://lhraimin.oss-cn-beijing.aliyuncs.com/
+
+# ========== LangChain4j AI 配置 ==========
+langchain4j:
+  # HTTP 客户端使用 JDK 内置 (避免冲突)
+  http-client: jdk
+
+  # Ollama 大模型配置 (用于对话和向量)
+  ollama:
+    base-url: http://localhost:11434
+    chat-model: qwen2.5:7b
+    timeout: 120s
+
+  # Embedding 模型配置
+  embedding-model:
+    model-name: nomic-embed-text
+
+  # Redis 向量存储配置 (向量 DB1)
+  community:
+    redis:
+      host: 192.168.200.134
+      port: 6379
+      database: 1
+      index-schema:
+        index-name: resume_embeddings
+        prefix: "embedding:resume:"
+      dimension: 1024
+      distance-type: COSINE
+
+# ========== DeepSeek 简历解析 AI 配置 ==========
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY}
+  base-url: https://api.deepseek.com
+  model: deepseek-chat
+  timeout: 30s
+
+# ========== ???? ==========
+logging:
+  level:
+    root: INFO
+    lhr.eira.resume: DEBUG
+    dev.langchain4j: DEBUG
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
